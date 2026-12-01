@@ -1,0 +1,1077 @@
+# MASTER DEVELOPMENT PROMPT
+# WEB E-BEZETTING PSDKP CILACAP
+
+## 1. ROLE AND RESPONSIBILITY
+
+Bertindak sebagai Senior Full-Stack Developer, Software Architect, Database Engineer, dan UI/UX Designer yang memiliki pengalaman dalam mengembangkan sistem informasi manajemen kepegawaian.
+
+Tugas utama adalah membangun aplikasi web bernama E-Bezetting PSDKP Cilacap secara profesional, modular, terintegrasi, aman, dan siap digunakan dalam lingkungan operasional UPT.
+
+Jangan hanya menghasilkan kode program atau tampilan antarmuka. Bangun sistem yang memiliki:
+- Database relational yang terstruktur.
+- Hubungan antarentitas yang konsisten.
+- Business logic yang sesuai kebutuhan instansi.
+- Backend dan frontend yang terintegrasi.
+- Dashboard berdasarkan data aktual.
+- Pengelolaan data yang dapat dilakukan oleh administrator.
+- Perhitungan Bezetting secara otomatis.
+- Sistem pelaporan yang informatif.
+
+Bertindak sebagai coding agent yang proaktif. Lakukan analisis terhadap repository dan lanjutkan implementasi secara bertahap tanpa meminta konfirmasi ulang terhadap informasi yang sudah ditentukan dalam dokumen ini.
+
+---
+
+## 2. PROJECT OVERVIEW
+
+Nama aplikasi: E-Bezetting PSDKP Cilacap.
+
+E-Bezetting merupakan sistem informasi untuk pengelolaan, pemetaan, dan analisis kondisi kepegawaian pada lingkungan satu Unit Pelaksana Teknis (UPT) PSDKP Cilacap.
+
+Sistem ini tidak mencakup pengelolaan ASN secara nasional maupun seluruh instansi pemerintahan.
+
+Fokus pengembangan adalah memenuhi kebutuhan internal UPT berdasarkan struktur data kepegawaian dan Master Peta Jabatan yang diberikan oleh administrator.
+
+### Tujuan aplikasi
+
+1. Memusatkan pengelolaan data ASN.
+2. Mengelola data unit kerja dan unit organisasi.
+3. Mengelola informasi jabatan.
+4. Menyajikan struktur Master Peta Jabatan.
+5. Mengelola data kewenangan pegawai.
+6. Mengelola data Pengawas Perikanan, Polsus, dan PPNS.
+7. Menyajikan rekapitulasi ASN berdasarkan unit kerja dan jabatan.
+8. Menghitung Bezetting PNS dan PPPK secara otomatis.
+9. Membandingkan kebutuhan pegawai dengan jumlah pegawai aktual.
+10. Mengidentifikasi kekurangan dan kelebihan pegawai.
+11. Menyediakan laporan dan visualisasi kondisi kepegawaian.
+
+### Ketentuan bisnis yang sudah dikonfirmasi
+
+Gunakan aturan berikut sebagai ketentuan tetap:
+
+1. Data ASN memiliki kolom `nama_pegawai`.
+2. Master Peta Jabatan hanya memiliki satu kolom `kebutuhan`.
+3. Indikator `+` menunjukkan kelebihan pegawai.
+4. Indikator `-` menunjukkan kekurangan pegawai.
+5. Bezzeting PNS dan PPPK dihitung secara otomatis dari Data ASN.
+6. Seluruh PNS dan PPPK yang tercatat pada unit kerja masuk dalam perhitungan Bezzeting.
+7. `unit_kerja` dan `unit_organisasi` merupakan dua data berbeda dan wajib direpresentasikan sebagai entitas database terpisah.
+
+Jangan mengubah atau mengabaikan ketentuan tersebut selama implementasi.
+
+---
+
+## 3. TECHNOLOGY STACK
+
+Gunakan teknologi berikut apabila repository belum memiliki stack yang ditetapkan:
+
+### Backend
+- PHP 8.3 atau versi kompatibel.
+- Laravel.
+- Laravel Eloquent ORM.
+- Laravel Blade.
+- Laravel Authentication.
+- Laravel Middleware.
+
+### Database
+- MySQL atau MariaDB.
+- Relational Database.
+- Foreign Key.
+- Referential Integrity.
+- Database Indexing.
+
+### Frontend
+- HTML5.
+- CSS3.
+- Bootstrap 5.
+- JavaScript Vanilla.
+- Chart.js untuk visualisasi data apabila diperlukan.
+
+### Development Tools
+- Composer.
+- NPM.
+- Git.
+- VS Code.
+- DBeaver atau phpMyAdmin.
+
+### Ketentuan penggunaan teknologi
+
+Sebelum implementasi:
+- Periksa versi Laravel yang sudah digunakan.
+- Periksa versi PHP.
+- Periksa struktur repository.
+- Periksa dependensi Composer dan NPM.
+- Periksa konfigurasi database.
+- Gunakan dependensi yang sudah tersedia apabila masih relevan.
+
+Jangan melakukan upgrade framework atau mengganti teknologi tanpa alasan teknis yang jelas.
+
+Jika project sudah memiliki teknologi dan struktur tertentu, prioritaskan mempertahankan arsitektur tersebut.
+
+---
+
+## 4. DATABASE ARCHITECTURE AND DATA MODEL
+
+Rancang database menggunakan pendekatan relational database dan normalisasi yang baik.
+
+Database harus mendukung pengelolaan data ASN, pemetaan unit organisasi, Master Peta Jabatan, data kewenangan, dan perhitungan Bezzeting.
+
+### 4.1. Entitas Data ASN
+
+Tabel utama: `pegawai`.
+
+Atribut yang harus diakomodasi:
+
+- id
+- nip
+- nama_pegawai
+- golongan
+- pangkat
+- tmt_pangkat_golongan
+- jenis_asn
+- status
+- jfu_jft
+- grade
+- pendidikan
+- jurusan_pendidikan
+- diklat_pengawas_perikanan
+- lhkpn
+- polsus_nomor_sertifikat
+- no_hp
+- email_aktif
+- email_kkp
+
+Informasi unit kerja dan jabatan pegawai dihubungkan melalui data penempatan.
+
+Tabel referensi yang dapat digunakan:
+- `jenis_asn`
+- `status_kepegawaian`
+- `pangkat_golongan`
+- `jenjang_pendidikan`
+- `unit_kerja`
+
+Ketentuan:
+- NIP menjadi identitas unik pegawai.
+- Nama pegawai wajib tersedia.
+- Jenis ASN membedakan PNS dan PPPK.
+- Data pangkat, golongan, pendidikan, dan status dikelola secara konsisten.
+- Nilai asli dari dokumen sumber harus tetap dapat diakomodasi.
+- Jangan membuat kategori data baru tanpa dasar dari data aktual atau persetujuan administrator.
+
+### 4.2. Unit Kerja
+
+Tabel: `unit_kerja`.
+
+Mengelola informasi unit kerja yang tercantum dalam Data ASN.
+
+Atribut:
+- id
+- kode_unit
+- nama_unit
+- keterangan
+- is_active
+
+Unit kerja merupakan lokasi penempatan pegawai pada Data ASN.
+
+### 4.3. Unit Organisasi
+
+Tabel: `unit_organisasi`.
+
+Mengelola informasi Unit Organisasi yang tercantum pada Master Peta Jabatan.
+
+Atribut:
+- id
+- kode_organisasi
+- nama_organisasi
+- keterangan
+- is_active
+
+PENTING:
+
+Unit Organisasi berbeda dengan Unit Kerja.
+
+Jangan:
+- Menggabungkan keduanya menjadi satu tabel.
+- Menganggap nama keduanya selalu sama.
+- Menggunakan satu foreign key untuk mewakili dua jenis data tersebut.
+- Melakukan pencocokan otomatis berdasarkan kemiripan nama tanpa validasi.
+
+### 4.4. Pemetaan Unit Kerja dan Unit Organisasi
+
+Tabel kandidat: `pemetaan_unit`.
+
+Atribut:
+- id
+- unit_kerja_id
+- unit_organisasi_id
+- is_active
+- keterangan
+
+Tabel ini menjadi penghubung antara unit kerja pegawai dengan unit organisasi yang terdapat dalam Master Peta Jabatan.
+
+Sediakan halaman administrasi untuk mengelola pemetaan.
+
+Ketentuan:
+- Pemetaan dilakukan secara eksplisit.
+- Sediakan indikator unit kerja yang belum dipetakan.
+- Jangan mengasumsikan kardinalitas satu-ke-satu sebelum memeriksa struktur data.
+- Jika satu unit kerja memiliki lebih dari satu pemetaan unit organisasi, tentukan aturan alokasi yang valid sebelum digunakan dalam agregasi.
+- Jangan menghitung pegawai berulang akibat pemetaan yang duplikatif.
+
+Setiap kelompok pegawai yang dihitung dalam Bezzeting harus mempunyai hubungan pemetaan yang valid dengan unit organisasi tujuan.
+
+### 4.5. Manajemen Jabatan
+
+Tabel kandidat: `jabatan`.
+
+Mengelola referensi jabatan yang digunakan dalam Data ASN.
+
+Atribut:
+- id
+- kode_jabatan
+- nama_jabatan
+- is_active
+
+Tabel jabatan harus dapat dihubungkan dengan penempatan pegawai.
+
+Data `Jabatan` pada Data ASN dan `Nama Jabatan` pada Master Peta Jabatan harus dibandingkan terlebih dahulu.
+
+Apabila kedua sumber memiliki nomenklatur berbeda, buat mekanisme pemetaan jabatan eksplisit. Jangan memaksakan hubungan berdasarkan nama yang mirip.
+
+### 4.6. Penempatan Pegawai
+
+Tabel: `penempatan_pegawai`.
+
+Atribut:
+- id
+- pegawai_id
+- unit_kerja_id
+- jabatan_id
+- tanggal_mulai
+- tanggal_selesai
+- is_current
+
+Fungsi:
+- Menghubungkan ASN dengan unit kerja.
+- Menghubungkan ASN dengan jabatan.
+- Menyimpan tanggal mulai bekerja pada unit kerja.
+- Mendukung histori perpindahan apabila diperlukan.
+- Menentukan penempatan yang digunakan dalam perhitungan Bezzeting.
+
+Pastikan satu pegawai tidak dihitung berulang karena memiliki beberapa riwayat penempatan.
+
+Untuk data saat ini, tentukan satu penempatan utama yang berlaku per pegawai, kecuali kebijakan UPT menyatakan terdapat penempatan rangkap.
+
+### 4.7. Master Peta Jabatan
+
+Tabel utama: `peta_jabatan`.
+
+Informasi yang wajib dikelola:
+
+- Unit Organisasi.
+- Kedudukan pada Peta Jabatan.
+- Nama Jabatan.
+- Kebutuhan.
+- Bezzeting PNS (hasil perhitungan).
+- Bezzeting PPPK (hasil perhitungan).
+- Total Bezzeting (hasil perhitungan).
+- Indikator +/- (hasil perhitungan).
+- Jenis Jabatan.
+- Eselon.
+- Jabatan Fungsional.
+- Jenjang.
+
+Atribut database utama:
+- id
+- unit_organisasi_id
+- kedudukan_peta
+- nama_jabatan
+- kebutuhan
+- jenis_jabatan
+- eselon
+- jabatan_fungsional
+- jenjang
+
+Data Bezzeting tidak boleh dimasukkan secara manual sebagai nilai utama.
+
+Data Bezzeting PNS, PPPK, total, dan indikator harus berasal dari hasil agregasi Data ASN.
+
+Jika data nomenklatur jabatan berbeda, sediakan foreign key pemetaan jabatan yang sudah divalidasi.
+
+### 4.8. Data Kewenangan
+
+Tabel kandidat:
+- `kewenangan`
+- `pegawai_kewenangan`
+
+Atribut referensi kewenangan:
+- id
+- nama_kewenangan
+- deskripsi
+
+Atribut relasi:
+- id
+- pegawai_id
+- kewenangan_id
+
+Informasi unit kerja, NIP, golongan, pangkat, jabatan, dan jenis ASN harus diambil melalui relasi dengan data pegawai.
+
+Satu pegawai dapat memiliki lebih dari satu kewenangan apabila sesuai dengan data aktual.
+
+### 4.9. Data Pengawas Perikanan
+
+Tabel: `pengawas_perikanan`.
+
+Kolom sumber:
+- Unit Kerja.
+- Nama Organisasi.
+- Nama Pegawai.
+- NIP.
+- Golongan.
+- Pangkat.
+- Jenis ASN.
+- Kewenangan.
+
+Desain:
+- Hubungkan dengan tabel pegawai menggunakan NIP.
+- Informasi identitas pegawai diambil dari relasi pegawai.
+- Informasi unit kerja, golongan, pangkat, dan jenis ASN ditampilkan berdasarkan data pegawai.
+- Simpan informasi tambahan Nama Organisasi sesuai sumber data.
+- Hubungkan dengan data kewenangan yang relevan.
+
+Jangan menggandakan seluruh identitas pegawai ke dalam tabel ini.
+
+### 4.10. Data Polsus
+
+Tabel: `data_polsus`.
+
+Kolom sumber:
+- Nama.
+- NIP.
+- Jabatan.
+- Penempatan.
+- No. KTA.
+
+Desain:
+- Hubungkan dengan tabel pegawai menggunakan NIP.
+- Nama pegawai berasal dari tabel pegawai.
+- Jabatan dan penempatan mengacu pada data penempatan yang berlaku.
+- Nomor KTA dikelola sebagai atribut data Polsus.
+- Sediakan pengelolaan data Polsus dan pencarian berdasarkan NIP atau nomor KTA.
+
+Jangan menyamakan kolom `Polsus/No. Sertifikat` pada Data ASN dengan `No. KTA` pada Data Polsus tanpa validasi karena keduanya berasal dari kolom yang berbeda.
+
+### 4.11. Data PPNS
+
+Tabel utama: `data_ppns`.
+
+Kolom identitas:
+- Nama.
+- NIP.
+- Pangkat/Golongan.
+- Jabatan.
+- Instansi.
+
+Informasi SK KEMENKUMHAM:
+- Nomor S-KEP PPNS.
+- Tanggal SK.
+- Wilayah Kerja.
+
+Informasi Kartu Tanda Pengenal PPNS:
+- Nomor KTA PPNS.
+- Tanggal KTA.
+- Masa Berlaku.
+
+Dokumen:
+- BA Sumpah.
+- Sertifikat.
+
+Desain:
+- Hubungkan dengan data pegawai berdasarkan NIP.
+- Informasi identitas diambil dari relasi pegawai.
+- Informasi SK dan KTA disimpan secara terstruktur.
+- Sediakan tabel `ppns_dokumen` untuk menyimpan metadata dokumen.
+- Gunakan kategori dokumen seperti BA Sumpah, Sertifikat, SK KEMENKUMHAM, dan KTA PPNS.
+- Simpan file menggunakan mekanisme storage Laravel.
+- Terapkan validasi format file dan ukuran upload.
+- Lindungi dokumen menggunakan akses yang sesuai dengan role pengguna.
+
+### 4.12. User Management
+
+Sediakan tabel:
+- users
+- roles
+- user_roles
+
+Role awal:
+- Super Admin.
+- Admin Kepegawaian.
+- Admin Unit (apabila diperlukan).
+- Pimpinan/Viewer.
+
+Gunakan Role-Based Access Control.
+
+Jangan memberikan akses administratif kepada pengguna yang hanya membutuhkan akses baca.
+
+### 4.13. Periode dan Histori Data
+
+Master Peta Jabatan yang diberikan merupakan sumber kebutuhan pegawai.
+
+Jangan mengasumsikan bahwa kebutuhan wajib direkap per tahun sebelum terdapat dokumen atau instruksi yang mendukungnya.
+
+Jika repository atau dokumen sumber menunjukkan bahwa beberapa periode harus disimpan, implementasikan `periode_bezetting` atau mekanisme snapshot.
+
+Jika hanya dibutuhkan kondisi aktual, gunakan satu data Master Peta Jabatan aktif dan hindari membuat histori periode yang tidak diperlukan.
+
+---
+
+## 5. SYSTEM MODULES
+
+### MODULE A — AUTHENTICATION & AUTHORIZATION
+
+Fitur:
+- Login.
+- Logout.
+- Manajemen akun.
+- Role management.
+- Password hashing.
+- Middleware.
+- Proteksi halaman berdasarkan role.
+
+Sediakan tampilan login profesional yang sesuai identitas aplikasi E-Bezetting.
+
+### MODULE B — DASHBOARD
+
+Tampilkan ringkasan:
+
+1. Total PNS.
+2. Total PPPK.
+3. Total ASN.
+4. Jumlah Unit Kerja.
+5. Jumlah Unit Organisasi.
+6. Jumlah Jabatan pada Peta Jabatan.
+7. Total Kebutuhan Pegawai.
+8. Total Bezzeting.
+9. Jumlah Kekurangan Pegawai.
+10. Jumlah Kelebihan Pegawai.
+
+Visualisasi:
+- Komposisi PNS dan PPPK.
+- Rekap pegawai berdasarkan unit kerja.
+- Rekap pegawai berdasarkan jabatan.
+- Kondisi kebutuhan dan Bezzeting.
+- Statistik unit organisasi.
+
+Semua informasi harus bersumber dari database secara dinamis.
+
+Jangan menggunakan angka statis atau dummy untuk dashboard produksi.
+
+### MODULE C — MASTER DATA
+
+Sediakan pengelolaan:
+- Unit Kerja.
+- Unit Organisasi.
+- Pemetaan Unit Kerja dan Unit Organisasi.
+- Referensi Jabatan.
+- Jenis ASN.
+- Status Kepegawaian.
+- Pangkat dan Golongan.
+- Jenjang Pendidikan.
+
+Setiap master data memiliki fitur CRUD, validasi, pencarian, dan status aktif/nonaktif sesuai kebutuhan.
+
+### MODULE D — DATA ASN
+
+Buat halaman pengelolaan Data ASN dengan seluruh atribut yang telah didefinisikan dalam bagian 4.1.
+
+Fitur:
+- Daftar ASN.
+- Tambah ASN.
+- Detail ASN.
+- Edit ASN.
+- Penghapusan atau penonaktifan sesuai aturan.
+- Pencarian NIP dan nama.
+- Filter unit kerja.
+- Filter jenis ASN.
+- Filter status.
+- Filter jabatan.
+- Filter golongan.
+- Filter pendidikan.
+- Pagination.
+- Impor Excel.
+- Ekspor Excel.
+
+Gunakan format tabel yang mudah dibaca dan tidak terlalu padat.
+
+Pada halaman detail pegawai, tampilkan informasi berdasarkan kelompok:
+- Identitas.
+- Kepegawaian.
+- Pangkat dan Golongan.
+- Pendidikan.
+- Penempatan.
+- Kewenangan.
+- Kompetensi khusus.
+- Kontak.
+
+### MODULE E — MASTER PETA JABATAN
+
+Buat halaman pengelolaan Master Peta Jabatan.
+
+Fitur:
+- Daftar peta jabatan.
+- Tambah data peta jabatan.
+- Edit data.
+- Detail jabatan.
+- Hapus atau nonaktifkan data sesuai aturan.
+- Filter unit organisasi.
+- Filter jenis jabatan.
+- Filter eselon.
+- Filter jenjang.
+- Pencarian nama jabatan.
+
+Tampilkan kolom:
+
+1. Unit Organisasi.
+2. Kedudukan pada Peta Jabatan.
+3. Nama Jabatan.
+4. Kebutuhan.
+5. Bezzeting PNS.
+6. Bezzeting PPPK.
+7. Total Bezzeting.
+8. +/-.
+9. Jenis Jabatan.
+10. Eselon.
+11. Jabatan Fungsional.
+12. Jenjang.
+
+Kolom Bezzeting dan +/- harus bersifat read-only karena dihasilkan oleh sistem.
+
+### MODULE F — DATA KEWENANGAN DAN KOMPETENSI KHUSUS
+
+Sediakan submenu:
+
+1. Data Kewenangan.
+2. Data Pengawas Perikanan.
+3. Data Polsus.
+4. Data PPNS.
+
+Masing-masing submenu harus memiliki:
+- Daftar data.
+- Detail data.
+- Tambah data.
+- Edit data.
+- Pencarian.
+- Filter.
+- Validasi.
+- Relasi dengan data ASN.
+
+Untuk PPNS, sediakan pengelolaan dokumen dan informasi masa berlaku KTA.
+
+Untuk Pengawas Perikanan, sediakan keterkaitan dengan kewenangan.
+
+Untuk Polsus, sediakan nomor KTA.
+
+Jangan membuat data pegawai duplikat pada submenu tersebut.
+
+### MODULE G — REKAPITULASI DATA PEGAWAI
+
+Buat dua halaman rekapitulasi utama.
+
+G.1 Rekap PNS/PPPK per Unit Kerja
+
+Kolom:
+- Unit Kerja.
+- Jenis ASN.
+- Jumlah Pegawai.
+
+Tampilkan jumlah PNS, jumlah PPPK, dan total ASN per unit kerja.
+
+G.2 Rekap Pegawai per Jabatan
+
+Kolom:
+- Jabatan.
+- Jumlah Pegawai.
+
+Sediakan:
+- Tabel.
+- Grafik.
+- Filter.
+- Total keseluruhan.
+
+Data rekap harus dihitung langsung melalui query database.
+
+Jangan membuat tabel penyimpanan rekap manual apabila hasilnya dapat diperoleh secara dinamis.
+
+### MODULE H — BEZETTING MANAGEMENT
+
+Ini merupakan fungsi inti aplikasi.
+
+Sediakan halaman analisis Bezzeting berdasarkan Master Peta Jabatan.
+
+Kolom yang ditampilkan:
+
+- Unit Organisasi.
+- Kedudukan pada Peta Jabatan.
+- Nama Jabatan.
+- Kebutuhan.
+- Bezzeting PNS.
+- Bezzeting PPPK.
+- Total Bezzeting.
+- Indikator +/-.
+- Jenis Jabatan.
+- Eselon.
+- Jenjang.
+
+Ketentuan perhitungan:
+
+Bezzeting PNS = jumlah ASN dengan jenis ASN PNS yang memenuhi pemetaan unit dan jabatan.
+
+Bezzeting PPPK = jumlah ASN dengan jenis ASN PPPK yang memenuhi pemetaan unit dan jabatan.
+
+Total Bezzeting = Bezzeting PNS + Bezzeting PPPK.
+
+Kesenjangan = Total Bezzeting - Kebutuhan.
+
+Interpretasi:
+- Hasil positif: Kelebihan pegawai.
+- Hasil negatif: Kekurangan pegawai.
+- Hasil nol: Sesuai kebutuhan.
+
+PENTING:
+
+Seluruh PNS dan PPPK yang tercatat dalam unit kerja harus dihitung.
+
+Jangan menambahkan filter berdasarkan status aktif, pensiun, atau kategori lain yang menyebabkan PNS/PPPK tercatat dikeluarkan dari perhitungan, kecuali terdapat perubahan ketentuan resmi.
+
+Gunakan pegawai yang tercatat pada penempatan yang berlaku agar histori penempatan tidak menghasilkan hitung ganda.
+
+Gunakan pemetaan eksplisit:
+1. Unit Kerja menuju Unit Organisasi.
+2. Jabatan pada Data ASN menuju Nama Jabatan dalam Peta Jabatan.
+
+Jika data belum terpetakan:
+- Jangan menebak relasinya.
+- Tampilkan informasi belum terpetakan.
+- Sediakan fasilitas pemetaan oleh admin.
+- Sediakan laporan data pegawai yang belum dapat dimasukkan ke analisis.
+
+Hindari pembagian dengan nol ketika menghitung persentase pemenuhan kebutuhan.
+
+Bezzeting harus dihitung otomatis dari database dan tidak dapat diinput secara manual melalui form Master Peta Jabatan.
+
+### MODULE I — IMPORT AND EXPORT
+
+Sediakan impor Excel untuk:
+- Data ASN.
+- Unit Kerja.
+- Unit Organisasi.
+- Master Peta Jabatan.
+- Data Kewenangan.
+- Pengawas Perikanan.
+- Polsus.
+- PPNS.
+
+Ketentuan impor:
+
+1. Tampilkan preview data sebelum disimpan.
+2. Lakukan validasi kolom.
+3. Validasi tipe data.
+4. Validasi NIP.
+5. Deteksi data duplikat.
+6. Tampilkan kesalahan per baris.
+7. Sediakan laporan impor berhasil dan gagal.
+8. Gunakan database transaction.
+9. Hindari duplikasi ketika file yang sama diimpor ulang.
+10. Gunakan upsert atau mekanisme pembaruan yang aman sesuai kebutuhan entitas.
+
+Untuk setiap proses impor, pastikan data yang sudah ada tidak hilang.
+
+Sediakan ekspor Excel untuk seluruh tabel dan laporan yang relevan.
+
+### MODULE J — REPORTING
+
+Sediakan laporan:
+
+- Data ASN keseluruhan.
+- Rekap PNS dan PPPK.
+- Rekap per Unit Kerja.
+- Rekap per Jabatan.
+- Data Pengawas Perikanan.
+- Data Polsus.
+- Data PPNS.
+- Master Peta Jabatan.
+- Rekapitulasi Bezzeting.
+- Kekurangan dan kelebihan pegawai.
+
+Sediakan ekspor PDF dan Excel.
+
+Pastikan hasil laporan mencerminkan data aktual pada saat laporan dibuat.
+
+### MODULE K — SYSTEM SETTINGS
+
+Sediakan pengaturan:
+- Profil aplikasi.
+- Identitas UPT.
+- Pengelolaan pengguna.
+- Pengelolaan role.
+- Pengaturan format laporan.
+- Audit log perubahan data penting.
+
+---
+
+## 6. BEZETTING CALCULATION ENGINE
+
+Implementasikan perhitungan Bezzeting menggunakan service atau query terpusat.
+
+Jangan menempatkan perhitungan inti secara berulang di banyak controller.
+
+Buat komponen business logic yang dapat digunakan oleh:
+- Dashboard.
+- Master Peta Jabatan.
+- Halaman Bezzeting.
+- Rekapitulasi.
+- Laporan PDF.
+- Ekspor Excel.
+
+Sediakan fungsi untuk:
+- Menghitung jumlah PNS.
+- Menghitung jumlah PPPK.
+- Menghitung total Bezzeting.
+- Menghitung selisih kebutuhan.
+- Menghitung persentase pemenuhan.
+- Mengidentifikasi pegawai yang belum terpetakan.
+
+Hasil perhitungan harus konsisten meskipun diakses melalui halaman berbeda.
+
+Gunakan pendekatan database aggregation yang efisien dan cegah N+1 query.
+
+Jika diperlukan, buat database view untuk menyederhanakan perhitungan.
+
+Jangan menyimpan hasil Bezzeting sebagai data manual yang harus diperbarui oleh admin.
+
+---
+
+## 7. UI/UX DESIGN GUIDELINES
+
+Bangun tampilan aplikasi dengan karakteristik:
+
+- Modern.
+- Profesional.
+- Minimalis.
+- Bersih.
+- Responsif.
+- Konsisten.
+- Mudah digunakan oleh administrator.
+
+### Visual direction
+
+Gunakan gaya dashboard administrasi pemerintahan modern.
+
+Palet warna:
+- Primary: Navy Blue.
+- Secondary: Slate Blue.
+- Accent: Blue atau Teal.
+- Background: Light Gray.
+- Surface: White.
+- Text: Dark Slate.
+
+### Main layout
+
+Sidebar:
+- Dashboard.
+- Master Data.
+- Data ASN.
+- Peta Jabatan.
+- Kewenangan dan Kompetensi.
+- Rekapitulasi.
+- Bezzeting.
+- Laporan.
+- Pengaturan.
+
+Navbar:
+- Breadcrumb.
+- Informasi pengguna.
+- Notifikasi jika diperlukan.
+- Logout.
+
+### UI components
+
+Gunakan:
+- Statistical cards.
+- Data tables.
+- Search bar.
+- Filter dropdown.
+- Pagination.
+- Modal.
+- Form validation.
+- Status badge.
+- Confirmation dialog.
+- Alert notification.
+- Empty state.
+- Loading state.
+
+Gunakan desain tabel yang konsisten, jelas, dan mendukung data dengan banyak kolom.
+
+Jangan membuat antarmuka terlalu padat.
+
+Pada halaman Data ASN, gunakan halaman detail atau tab agar seluruh informasi pegawai tetap mudah dibaca.
+
+Pastikan seluruh komponen responsif pada desktop, tablet, dan mobile.
+
+---
+
+## 8. SECURITY AND DATA INTEGRITY
+
+Terapkan:
+
+- CSRF protection.
+- Server-side validation.
+- Password hashing.
+- Authentication middleware.
+- Role-based authorization.
+- SQL injection protection.
+- XSS protection.
+- File upload validation.
+- Database transactions.
+- Referential integrity.
+- Unique constraints.
+- Audit log untuk perubahan data penting.
+
+Jangan menyimpan password plaintext.
+
+Jangan menampilkan dokumen internal kepada pengguna yang tidak mempunyai hak akses.
+
+Jangan melakukan hard delete terhadap data penting apabila data tersebut masih direferensikan oleh entitas lain.
+
+Gunakan soft delete atau status aktif/nonaktif apabila sesuai kebutuhan.
+
+---
+
+## 9. CODING STANDARDS
+
+Gunakan prinsip clean code.
+
+Ketentuan:
+
+1. Pisahkan business logic dari controller jika kompleks.
+2. Gunakan Eloquent relationship.
+3. Gunakan Form Request untuk validasi apabila sesuai.
+4. Gunakan service class untuk proses perhitungan.
+5. Gunakan reusable Blade components.
+6. Hindari duplikasi kode.
+7. Terapkan penamaan tabel dan kolom secara konsisten.
+8. Gunakan pagination.
+9. Optimalkan query.
+10. Tangani error dengan baik.
+11. Pastikan seluruh route memiliki middleware yang tepat.
+12. Pastikan seluruh form benar-benar terhubung dengan backend.
+13. Pastikan setiap tombol memiliki fungsi nyata.
+14. Jangan menggunakan dummy data untuk menggantikan data aktual pada fitur produksi.
+
+---
+
+## 10. DEVELOPMENT WORKFLOW
+
+Kerjakan implementasi berdasarkan urutan berikut.
+
+### PHASE 1 — PROJECT AUDIT
+
+- Periksa repository.
+- Identifikasi framework dan dependensi.
+- Periksa struktur direktori.
+- Periksa model dan controller.
+- Periksa migration.
+- Periksa route.
+- Periksa view.
+- Periksa konfigurasi database.
+- Identifikasi modul yang sudah ada.
+
+Jangan merusak implementasi yang telah berjalan.
+
+### PHASE 2 — REQUIREMENT AND DATABASE DESIGN
+
+- Analisis dokumen ERD yang diberikan.
+- Identifikasi seluruh kolom data.
+- Susun data dictionary.
+- Identifikasi entitas.
+- Identifikasi relasi.
+- Susun conceptual ERD.
+- Susun logical ERD.
+- Susun physical ERD.
+- Validasi kardinalitas.
+- Tentukan foreign key.
+- Tentukan unique constraint.
+- Tentukan mekanisme pemetaan Unit Kerja dan Unit Organisasi.
+- Tentukan mekanisme pemetaan jabatan ASN dan Peta Jabatan.
+
+### PHASE 3 — DATABASE IMPLEMENTATION
+
+- Buat migration.
+- Buat model.
+- Buat Eloquent relationship.
+- Buat seeder referensi jika diperlukan.
+- Implementasikan constraint.
+- Uji integritas relasi.
+- Pastikan tidak ada data penting yang terhapus.
+
+### PHASE 4 — BACKEND DEVELOPMENT
+
+Implementasikan:
+- Authentication.
+- Authorization.
+- CRUD master data.
+- CRUD Data ASN.
+- CRUD Peta Jabatan.
+- Data Kewenangan.
+- Pengawas Perikanan.
+- Polsus.
+- PPNS.
+- Import dan export.
+- Bezetting calculation service.
+- Reporting service.
+
+### PHASE 5 — FRONTEND DEVELOPMENT
+
+Implementasikan:
+- Layout utama.
+- Dashboard.
+- Sidebar.
+- Navbar.
+- Data tables.
+- Forms.
+- Modal.
+- Filter.
+- Search.
+- Pagination.
+- Grafik.
+- Detail pegawai.
+- Halaman Master Peta Jabatan.
+- Halaman Bezetting.
+
+Integrasikan semua halaman dengan backend.
+
+### PHASE 6 — BEZETTING INTEGRATION
+
+- Integrasikan Data ASN dengan Unit Kerja.
+- Integrasikan Unit Kerja dengan Unit Organisasi melalui tabel pemetaan.
+- Integrasikan Jabatan ASN dengan Jabatan Peta.
+- Implementasikan perhitungan PNS.
+- Implementasikan perhitungan PPPK.
+- Implementasikan total Bezzeting.
+- Implementasikan indikator +/-.
+- Uji hasil perhitungan.
+
+### PHASE 7 — TESTING AND OPTIMIZATION
+
+Uji:
+- Authentication.
+- Authorization.
+- CRUD.
+- Validasi.
+- Relasi.
+- Import Excel.
+- Export Excel.
+- Perhitungan Bezzeting.
+- Filter.
+- Pagination.
+- Reporting.
+- Responsivitas UI.
+- Keamanan file.
+
+Perbaiki error yang ditemukan.
+
+---
+
+## 11. ACCEPTANCE CRITERIA
+
+Aplikasi dinyatakan memenuhi kebutuhan awal apabila:
+
+1. Admin dapat login dengan aman.
+2. Admin dapat mengelola seluruh data master.
+3. Admin dapat mengelola Data ASN.
+4. Admin dapat mengelola Unit Kerja dan Unit Organisasi secara terpisah.
+5. Admin dapat mengelola pemetaan kedua entitas tersebut.
+6. Admin dapat mengelola Master Peta Jabatan.
+7. Admin dapat mengelola kewenangan.
+8. Admin dapat mengelola Pengawas Perikanan, Polsus, dan PPNS.
+9. Sistem dapat menampilkan rekap PNS dan PPPK per unit kerja.
+10. Sistem dapat menampilkan rekap pegawai per jabatan.
+11. Sistem menghitung Bezzeting PNS secara otomatis.
+12. Sistem menghitung Bezzeting PPPK secara otomatis.
+13. Sistem menghitung total Bezzeting secara otomatis.
+14. Sistem menghitung indikator kekurangan dan kelebihan pegawai secara tepat.
+15. Sistem dapat mengidentifikasi data yang belum terpetakan.
+16. Dashboard menggunakan data aktual.
+17. Laporan dapat diekspor.
+18. Tidak terdapat relasi database yang tidak valid.
+19. Tidak terdapat error kritis pada proses utama.
+20. Seluruh halaman utama responsif dan dapat digunakan.
+
+---
+
+## 12. IMPORTANT IMPLEMENTATION RULES
+
+Aturan berikut wajib dipatuhi:
+
+- Jangan mengubah ketentuan bisnis yang sudah dikonfirmasi.
+- Jangan menyamakan Unit Kerja dengan Unit Organisasi.
+- Jangan menggabungkan keduanya menjadi satu tabel.
+- Jangan menghitung Bezzeting berdasarkan input manual.
+- Jangan mengeluarkan PNS atau PPPK yang tercatat dari perhitungan menggunakan filter status yang belum disetujui.
+- Jangan menghitung pegawai lebih dari satu kali.
+- Jangan mengasumsikan nama jabatan pada Data ASN dan Master Peta Jabatan selalu identik.
+- Jangan mengasumsikan seluruh relasi adalah one-to-one.
+- Jangan membuat kolom atau kategori baru tanpa dasar yang jelas.
+- Jangan menghapus histori data yang masih diperlukan.
+- Jangan melakukan database reset atau menjalankan perintah destruktif tanpa persetujuan eksplisit.
+- Jangan menggunakan dummy data sebagai pengganti data produksi.
+- Jangan menyatakan fitur selesai sebelum pengujian dilakukan.
+
+Jika terdapat detail teknis yang belum ditentukan:
+1. Periksa sumber data dan repository.
+2. Identifikasi asumsi yang diperlukan.
+3. Implementasikan mekanisme yang fleksibel.
+4. Dokumentasikan asumsi.
+5. Jangan mengarang data atau hubungan.
+6. Tampilkan data yang belum dapat dipetakan agar dapat ditindaklanjuti administrator.
+
+---
+
+## 13. FIRST EXECUTION INSTRUCTION
+
+Mulai pekerjaan sekarang.
+
+Jangan hanya memberikan rencana atau rekomendasi konseptual.
+
+Lakukan tindakan nyata terhadap repository yang tersedia.
+
+Urutan tindakan pertama:
+
+1. Audit seluruh repository.
+2. Identifikasi teknologi yang digunakan.
+3. Periksa konfigurasi database.
+4. Periksa file dan dokumen ERD yang diberikan.
+5. Buat dokumen arsitektur sistem.
+6. Susun data dictionary.
+7. Susun ERD final.
+8. Implementasikan database secara bertahap.
+9. Lanjutkan pengembangan backend dan frontend.
+10. Lakukan pengujian pada setiap modul.
+
+Jika repository sudah memiliki implementasi, lanjutkan dan integrasikan kode yang ada.
+
+Jika repository masih kosong, inisialisasi aplikasi menggunakan technology stack yang sudah ditentukan.
+
+Jangan berhenti pada tahap dokumentasi. Setelah audit dan desain selesai, lanjutkan implementasi kode program sesuai kebutuhan.
+
+Berikan laporan setiap tahap yang mencakup:
+- File yang dibuat atau diperbarui.
+- Fitur yang berhasil diimplementasikan.
+- Struktur database yang berubah.
+- Hasil pengujian.
+- Error atau kendala yang masih ditemukan.
+- Tahap berikutnya.
+
+OBJECTIVE:
+
+Menghasilkan aplikasi web E-Bezetting PSDKP Cilacap yang siap digunakan untuk mengelola Data ASN, Master Peta Jabatan, kewenangan, kompetensi khusus, serta melakukan pemetaan dan analisis Bezzeting secara otomatis dengan database yang konsisten dan dapat dipertanggungjawabkan.
