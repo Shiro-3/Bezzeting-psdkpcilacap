@@ -5,12 +5,12 @@
 @section('content')
 <div class="surface-card p-4 p-sm-5 shadow-lg border-0">
     <div class="text-center mb-4">
-        <div class="d-inline-flex align-items-center justify-content-center rounded-3 mb-3"
-             style="width: 56px; height: 56px; background-color: #0f2c59; color: #2dd4bf;">
-            <i class="bi bi-shield-check fs-2" aria-hidden="true"></i>
-        </div>
+        <img src="{{ asset('images/logo_PSDKP.png') }}"
+            alt="Logo Pangkalan PSDKP Cilacap"
+            class="auth-logo mb-3"
+            width="72" height="72">
         <h1 class="h4 fw-bold mb-1" style="color: #0f2c59;">E-Bezetting PSDKP Cilacap</h1>
-        <p class="text-muted small mb-0">Sistem Informasi Kepegawaian &amp; Analisis Bezetting UPT</p>
+        <p class="text-muted small mb-0">Sistem Informasi Kepegawaian &amp; Analisis Bezetting</p>
     </div>
 
     <x-alert />
@@ -19,7 +19,7 @@
         @csrf
 
         <div class="mb-3">
-            <label for="email" class="form-label fw-semibold">Email Kedinasan</label>
+            <label for="email" class="form-label fw-semibold">Email</label>
             <input type="email"
                    id="email"
                    name="email"
@@ -69,7 +69,7 @@
 
     <div class="border-top mt-4 pt-3 text-center">
         <p class="small text-muted mb-0">
-            Pangkalan PSDKP Cilacap — Kementerian Kelautan dan Perikanan
+            Pangkalan PSDKP Cilacap
         </p>
     </div>
 </div>

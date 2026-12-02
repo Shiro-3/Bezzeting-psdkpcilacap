@@ -80,7 +80,15 @@ body {
     letter-spacing: 0.02em;
     color: #ffffff;
 }
-
+.sidebar-brand-logo {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+    flex-shrink: 0;
+    background: #ffffff;
+    border-radius: 0.5rem;
+    padding: 3px;
+}
 .sidebar-brand-sub {
     font-size: 0.75rem;
     color: #94a3b8;
@@ -165,6 +173,14 @@ body {
 .sidebar-submenu .sidebar-link {
     font-size: 0.85rem;
     padding-block: 0.45rem;
+}
+
+.auth-logo {
+    display: block;
+    margin-inline: auto;
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
 }
 
 .app-main {

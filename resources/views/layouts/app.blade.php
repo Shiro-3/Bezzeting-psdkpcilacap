@@ -26,7 +26,7 @@
         <div class="sidebar-brand d-flex align-items-center justify-content-between">
             <div>
                 <div class="sidebar-brand-title d-flex align-items-center gap-2">
-                    <i class="bi bi-shield-check text-info" aria-hidden="true"></i>
+                    <img src="{{ asset('images/logo_PSDKP.png') }}?v=1" alt="Logo PSDKP Cilacap" class="sidebar-brand-logo" width="30" height="30">
                     <span>E-Bezetting</span>
                 </div>
                 <div class="sidebar-brand-sub">Pangkalan PSDKP Cilacap</div>
