@@ -100,13 +100,12 @@
 
     <div role="tabpanel" id="panel-roles" aria-labelledby="tab-roles" @if ($activeTab !== 'roles') hidden="until-found" @endif>
         <div class="p-4">
-            <h2 class="h6 fw-bold mb-3">Role &amp; Hak Akses Sistem (RBAC)</h2>
+            <h2 class="h6 fw-bold mb-3">Role &amp; Hak Akses Sistem</h2>
             <div class="row g-3">
                 @foreach ($roles as $role)
                     <div class="col-md-6">
                         <form action="{{ route('settings.roles.update', $role) }}" method="POST" class="border rounded p-3">
                             @csrf @method('PUT')
-                            <div class="small text-muted font-monospace mb-1">Slug: {{ $role->slug }}</div>
                             <div class="mb-2">
                                 <label for="role-name-{{ $role->id }}" class="form-label small fw-semibold">Nama Role</label>
                                 <input type="text" id="role-name-{{ $role->id }}" name="nama_role" class="form-control form-control-sm" value="{{ $role->nama_role }}" required>

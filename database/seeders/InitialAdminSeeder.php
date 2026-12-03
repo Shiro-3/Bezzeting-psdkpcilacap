@@ -13,19 +13,19 @@ class InitialAdminSeeder extends Seeder
     {
         $accounts = [
             [
-                'name' => 'Super Administrator',
+                'name' => 'Administrator',
                 'email' => 'superadmin@psdkp-cilacap.go.id',
                 'password' => 'PsdkpCilacap#2026',
                 'role' => Role::SUPER_ADMIN,
             ],
             [
-                'name' => 'Admin Kepegawaian PSDKP',
+                'name' => 'Admin Kepegawaian',
                 'email' => 'kepegawaian@psdkp-cilacap.go.id',
                 'password' => 'Kepegawaian#2026',
                 'role' => Role::ADMIN_KEPEGAWAIAN,
             ],
             [
-                'name' => 'Pimpinan PSDKP Cilacap',
+                'name' => 'Viewer',
                 'email' => 'pimpinan@psdkp-cilacap.go.id',
                 'password' => 'Pimpinan#2026',
                 'role' => Role::PIMPINAN_VIEWER,
